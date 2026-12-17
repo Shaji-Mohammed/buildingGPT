@@ -54,3 +54,10 @@ targets = target.view(B * T)
 ```
 
 - Since our vocab is 65 char, we can guess what our loss should be: `-ln(1/65) == 4.17`, we're getting 4.8
+
+- `generate(self, idx, man_new_tokens)` - idx is (B, T) array, the job of generate is to take this B,T and extend it to be (B, T+1), (B, T+2) etc, and it will do that for max_new_tokens.
+  - Whatever is predicted (at the buttom) is concatinated on top of the previous idx along the first dimension. (B, T+1) becomes the new idx.
+  - Once we get the logits, we pluck out the last element in the time dimension (B, C), then we convert the logits to probabilities via `softmax`
+  - Then use torch.multinomial() to sample from those probabilities and we ask pytorch to give us one sample (B, 1)
+  - This fn is written to be general, but it's kind of rediculous bcz we're building a lot of context and concatinating it all and feeding into the model, since this is just a BLM, so to make a prediction we only need the previous char but we fed the entire sequence into the model.
+  - Right now, the history isnt used but eventually the history will be used and thats why we want to do it this way.
